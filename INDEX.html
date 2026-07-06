@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laptop Catalog</title>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;margin:20px}
+h2{text-align:center}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+input{padding:8px}
+button{padding:8px 12px;cursor:pointer}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{border:1px solid #ccc;padding:6px;font-size:13px}
+th{background:#0b5ed7;color:#fff;position:sticky;top:0}
+</style>
+</head>
+<body>
+<h2>Model Catalogue</h2>
+
+<div class="controls">
+<input id="search" placeholder="Filter by Model / Model No / Processor..." onkeyup="filterTable()">
+<button onclick="exportJPG()">Export JPG</button>
+</div>
+
+<div id="capture">
+<table id="tbl">
+<thead>
+<tr>
+<th>Model</th><th>MODEL NO.</th><th>Processor</th><th>RAM</th><th>Storage</th><th>Graphics</th><th>OS/MSO</th><th>Features</th><th>Display</th><th>Colour</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+</div>
+
+<script>
+const csvUrl="https://docs.google.com/spreadsheets/d/e/2PACX-1vS-jEz3-iS_zJf3tvE2TBNeBZKUCUdaSUoT4hOL0VJaRRr40kxVu-5tjzpP13pvyudldJOm3Z_XSKVQ/pub?gid=0&single=true&output=csv";
+
+Papa.parse(csvUrl,{
+ download:true,
+ header:true,
+ complete:function(res){
+   const tb=document.querySelector("#tbl tbody");
+   res.data.forEach(r=>{
+      if(Object.keys(r).length<2) return;
+      const tr=document.createElement("tr");
+      tr.innerHTML=`
+      <td>${r["Model"]||""}</td>
+      <td>${r["MODEL NO."]||""}</td>
+      <td>${r["Processor"]||""}</td>
+      <td>${r["RAM"]||""}</td>
+      <td>${r["Storage"]||""}</td>
+      <td>${r["Graphics"]||""}</td>
+      <td>${r["OS/MSO"]||""}</td>
+      <td>${r["Features"]||""}</td>
+      <td>${r["Display"]||""}</td>
+      <td>${r["Colour"]||""}</td>`;
+      tb.appendChild(tr);
+   });
+ }
+});
+
+function filterTable(){
+ const q=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll("#tbl tbody tr").forEach(tr=>{
+   tr.style.display=tr.innerText.toLowerCase().includes(q)?"":"none";
+ });
+}
+
+function exportJPG(){
+ html2canvas(document.getElementById("capture")).then(canvas=>{
+   const a=document.createElement("a");
+   a.download="catalog.jpg";
+   a.href=canvas.toDataURL("image/jpeg",1.0);
+   a.click();
+ });
+}
+</script>
+</body>
+</html>
